@@ -12,8 +12,10 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   @override
   void initState() {
     super.initState();
+    // After 3 seconds, navigate to the authentication check screen.
     Future.delayed(const Duration(seconds: 3), () {
-      Navigator.of(context).pushReplacementNamed('/home');
+      // This line is updated to go to the auth check route first.
+      Navigator.of(context).pushReplacementNamed('/auth_check');
     });
   }
 
@@ -24,7 +26,11 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Lottie.asset('assets/lottie/axolotl.json', width: 200, height: 200),
+            Lottie.asset(
+              'assets/lottie/axolotl.json',
+              width: 200,
+              height: 200,
+            ),
             const SizedBox(height: 20),
             const Text(
               'Renbo',

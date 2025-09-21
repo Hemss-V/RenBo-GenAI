@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:lottie/lottie.dart'; // Make sure Lottie is imported
 import 'package:renbo/models/gratitude.dart';
 import 'package:renbo/services/gratitude_storage.dart';
 import 'package:renbo/utils/theme.dart';
@@ -18,6 +19,7 @@ class _GratitudeBubblesScreenState extends State<GratitudeBubblesScreen>
   List<Gratitude> _gratitudes = [];
   late final AnimationController _animationController;
   final Random _random = Random();
+  bool _showConfetti = false; // New: State to control confetti visibility
 
   @override
   void initState() {
@@ -49,6 +51,19 @@ class _GratitudeBubblesScreenState extends State<GratitudeBubblesScreen>
       GratitudeStorage.addGratitude(gratitude);
       _controller.clear();
       _loadGratitudes();
+
+      // New: Trigger confetti animation
+      setState(() {
+        _showConfetti = true;
+      });
+      // Hide confetti after 2 seconds
+      Future.delayed(const Duration(seconds: 2), () {
+        if (mounted) {
+          setState(() {
+            _showConfetti = false;
+          });
+        }
+      });
     }
   }
 
@@ -130,19 +145,40 @@ class _GratitudeBubblesScreenState extends State<GratitudeBubblesScreen>
               ),
             ),
           ..._gratitudes.map((gratitude) {
-            const double size = 60.0; // fixed bubble size (empty inside)
-            final double xOffset = _random.nextDouble() * 200 - 100;
-            final double yOffset = _random.nextDouble() * 200 - 100;
+            const double size = 60.0;
+            // Use MediaQuery to get screen size for better random positioning
+            final screenWidth = MediaQuery.of(context).size.width;
+            final screenHeight = MediaQuery.of(context).size.height;
+            
+            // Randomly position bubbles within a reasonable range
+            final double xOffset = _random.nextDouble() * (screenWidth - size);
+            final double yOffset = _random.nextDouble() * (screenHeight * 0.7 - size); // Exclude app bar and bottom
 
-            return GratitudeBubble(
-              gratitude: gratitude,
-              bubbleSize: size,
-              animation: _animationController,
-              xOffset: xOffset,
-              yOffset: yOffset,
-              onUpdated: _loadGratitudes, // refresh UI after edit/delete
+            return Positioned( // Use Positioned to place bubbles
+              left: xOffset,
+              top: yOffset,
+              child: GratitudeBubble(
+                gratitude: gratitude,
+                bubbleSize: size,
+                animation: _animationController,
+                xOffset: xOffset, // Pass xOffset
+                yOffset: yOffset, // Pass yOffset
+                onUpdated: _loadGratitudes,
+              ),
             );
           }).toList(),
+
+          // New: Confetti animation, visible only when _showConfetti is true
+          if (_showConfetti)
+            Center( // Center the confetti animation
+              child: Lottie.asset(
+                'assets/lottie/confetti.json',
+                repeat: false, // Play once
+                onLoaded: (composition) {
+                  // Optional: You could use this to control animation speed or loop count
+                },
+              ),
+            ),
         ],
       ),
     );

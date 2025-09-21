@@ -1,18 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:lottie/lottie.dart';
+
+import 'package:renbo/api/gemini_service.dart';
 import 'package:renbo/utils/theme.dart';
-import 'package:renbo/utils/constants.dart';
 import 'package:renbo/screens/chat_screen.dart';
 import 'package:renbo/screens/meditation_screen.dart';
-import 'package:renbo/screens/sessions_screen.dart';
-import 'package:renbo/screens/emotion_tracker.dart';
 import 'package:renbo/screens/hotlines_screen.dart';
 import 'package:renbo/widgets/mood_card.dart';
 import 'package:renbo/screens/stress_tap_game.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:renbo/screens/settings_page.dart'; // This is the new import
-import 'package:renbo/screens/gratitude_bubbles_screen.dart'; // Import the gratitude screen
-import 'package:renbo/api/gemini_service.dart'; // Import GeminiService
+import 'package:renbo/screens/settings_page.dart';
+import 'package:renbo/screens/gratitude_bubbles_screen.dart';
 import 'package:renbo/screens/calendar_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -31,11 +29,13 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _fetchThoughtOfTheDay();
-    // Listen to Firebase Auth state changes
+    _loadUserData();
+  }
+
+  void _loadUserData() {
     FirebaseAuth.instance.authStateChanges().listen((user) {
-      if (user != null) {
+      if (mounted && user != null) {
         setState(() {
-          // If the user's display name is set, use it. Otherwise, keep the default.
           _userName = user.displayName ?? "User";
         });
       }
@@ -57,7 +57,7 @@ class _HomeScreenState extends State<HomeScreen> {
               "The best way to predict the future is to create it.";
         });
       }
-      print('Error fetching thought of the day: $e');
+      debugPrint('Error fetching thought of the day: $e');
     }
   }
 
@@ -76,7 +76,6 @@ class _HomeScreenState extends State<HomeScreen> {
           IconButton(
             icon: const Icon(Icons.settings),
             onPressed: () {
-              // This is the updated navigation logic
               Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const SettingsPage()),
               );
@@ -90,7 +89,6 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Use the dynamic user name and the new greeting
               Text(
                 'Hello, $_userName!',
                 style: const TextStyle(
@@ -107,8 +105,15 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 16),
               _buildMainButtons(context),
-              const SizedBox(height: 16),
-              _buildWellnessPond(),
+              const SizedBox(height: 24),
+              
+              // ✅ Lottie animation is now wrapped in a Center widget
+              Center(
+                child: SizedBox(
+                  height: 180,
+                  child: Lottie.asset('assets/lottie/help.json'),
+                ),
+              ),
             ],
           ),
         ),
@@ -177,7 +182,7 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(width: 16),
             _buildButton(
               context,
-              icon: Icons.bubble_chart, // Icon for gratitude page
+              icon: Icons.bubble_chart,
               label: 'Gratitude',
               onTap: () => Navigator.push(
                 context,
@@ -218,42 +223,6 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildWellnessPond() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppTheme.secondaryColor.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppTheme.secondaryColor),
-      ),
-      child: const Row(
-        children: [
-          Icon(Icons.spa, size: 40, color: AppTheme.secondaryColor),
-          SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Wellness Pond',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.secondaryColor,
-                  ),
-                ),
-                Text(
-                  'You\'re not alone! See what others are doing.',
-                  style: TextStyle(color: AppTheme.darkGray),
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }
