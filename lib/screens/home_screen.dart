@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:renbo/api/gemini_service.dart';
 import 'package:renbo/utils/theme.dart';
 import 'package:renbo/utils/constants.dart';
 import 'package:renbo/screens/chat_screen.dart';
@@ -15,8 +14,6 @@ import 'package:renbo/screens/settings_page.dart'; // This is the new import
 import 'package:renbo/screens/gratitude_bubbles_screen.dart'; // Import the gratitude screen
 import 'package:renbo/api/gemini_service.dart'; // Import GeminiService
 import 'package:renbo/screens/calendar_screen.dart';
-import 'package:renbo/screens/gratitude_bubbles_screen.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -29,7 +26,6 @@ class _HomeScreenState extends State<HomeScreen> {
   String _userName = "User";
   String _thoughtOfTheDay = "Loading a new thought...";
   final GeminiService _geminiService = GeminiService();
-  String _thoughtOfTheDay = "Loading a fresh thought for you...";
 
   @override
   void initState() {
@@ -46,36 +42,20 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  void _fetchOrLoadThought() async {
-    final prefs = await SharedPreferences.getInstance();
-    final today = DateTime.now().day;
-
-    final lastFetchedDay = prefs.getInt('lastFetchedDay');
-    final savedThought = prefs.getString('savedThought');
-
-    if (lastFetchedDay == today && savedThought != null) {
+  void _fetchThoughtOfTheDay() async {
+    try {
+      final thought = await _geminiService.generateThoughtOfTheDay();
       if (mounted) {
         setState(() {
-          _thoughtOfTheDay = savedThought;
+          _thoughtOfTheDay = thought;
         });
       }
-    } else {
-      try {
-        final newThought = await _geminiService.generateThoughtOfTheDay();
-        if (mounted) {
-          setState(() {
-            _thoughtOfTheDay = newThought;
-          });
-          await prefs.setInt('lastFetchedDay', today);
-          await prefs.setString('savedThought', newThought);
-        }
-      } catch (e) {
-        if (mounted) {
-          setState(() {
-            _thoughtOfTheDay =
-                "Kindness is a gift everyone can afford to give."; // fallback
-          });
-        }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _thoughtOfTheDay =
+              "The best way to predict the future is to create it.";
+        });
       }
       print('Error fetching thought of the day: $e');
     }
