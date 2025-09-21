@@ -8,7 +8,6 @@ import 'package:flutter_tts/flutter_tts.dart';
 
 import '../services/journal_storage.dart';
 import '../models/journal_entry.dart';
-import '../models/sticker.dart';
 import 'journal_entries.dart';
 
 class JournalScreen extends StatefulWidget {
@@ -31,26 +30,6 @@ class _JournalScreenState extends State<JournalScreen> {
   bool _isListening = false;
   final FlutterTts _flutterTts = FlutterTts();
 
-  // Stickers
-  List<Sticker> stickers = [];
-  final List<String> availableStickers = [
-    'assets/stickers/happy.png',
-    'assets/stickers/sad.png',
-    'assets/stickers/angry.png',
-    'assets/stickers/star.png',
-    'assets/stickers/happy-panda.png',
-    'assets/stickers/happy-cat.png',
-    'assets/stickers/astonished.png',
-    'assets/stickers/calm.png',
-    'assets/stickers/celeb.png',
-    'assets/stickers/cozy.png',
-    'assets/stickers/dancing.png',
-    'assets/stickers/heart-cat.png',
-    'assets/stickers/hi.png',
-    'assets/stickers/sad-cat.png',
-    'assets/stickers/sleepy.png',
-  ];
-
   @override
   void dispose() {
     _controller.dispose();
@@ -63,14 +42,11 @@ class _JournalScreenState extends State<JournalScreen> {
   void _saveEntry() {
     final text = _controller.text.trim();
 
-    if (text.isEmpty &&
-        pickedImage == null &&
-        recordedAudioPath == null &&
-        stickers.isEmpty) {
+    if (text.isEmpty && pickedImage == null && recordedAudioPath == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-              'Please write, record, add an image, or add a sticker before saving.'),
+              'Please write, record, or add an image before saving.'),
         ),
       );
       return;
@@ -82,16 +58,13 @@ class _JournalScreenState extends State<JournalScreen> {
       emotion: widget.emotion,
       imagePath: pickedImage?.path,
       audioPath: recordedAudioPath,
-      stickers: stickers
-          .map((s) => Sticker(imagePath: s.imagePath, dx: s.dx, dy: s.dy))
-          .toList(),
     );
 
     JournalStorage.addEntry(entry);
 
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (_) => JournalEntriesPage()),
+      MaterialPageRoute(builder: (_) => const JournalEntriesPage()),
     );
   }
 
@@ -176,13 +149,6 @@ class _JournalScreenState extends State<JournalScreen> {
     }
   }
 
-  // Add sticker
-  void _addSticker(String path) {
-    setState(() {
-      stickers.add(Sticker(imagePath: path, dx: 50, dy: 50));
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -232,39 +198,7 @@ class _JournalScreenState extends State<JournalScreen> {
                       borderRadius: BorderRadius.circular(16.0),
                       child: Image.file(pickedImage!, fit: BoxFit.cover),
                     )),
-                  // Stickers
-                  ...stickers.map((sticker) {
-                    return Positioned(
-                      left: sticker.dx,
-                      top: sticker.dy,
-                      child: GestureDetector(
-                        onPanUpdate: (details) {
-                          setState(() {
-                            sticker.dx += details.delta.dx;
-                            sticker.dy += details.delta.dy;
-                          });
-                        },
-                        child: Image.asset(sticker.imagePath,
-                            width: 60, height: 60),
-                      ),
-                    );
-                  }).toList(),
                 ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            // Sticker picker
-            SizedBox(
-              height: 80,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                children: availableStickers.map((s) {
-                  return IconButton(
-                    iconSize: 60,
-                    icon: Image.asset(s),
-                    onPressed: () => _addSticker(s),
-                  );
-                }).toList(),
               ),
             ),
             const SizedBox(height: 16),

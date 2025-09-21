@@ -23,14 +23,13 @@ class JournalEntryAdapter extends TypeAdapter<JournalEntry> {
       emotion: fields[3] as String?,
       imagePath: fields[4] as String?,
       audioPath: fields[5] as String?,
-      stickers: (fields[6] as List?)?.cast<Sticker>(),
     );
   }
 
   @override
   void write(BinaryWriter writer, JournalEntry obj) {
     writer
-      ..writeByte(7)
+      ..writeByte(6)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -42,9 +41,7 @@ class JournalEntryAdapter extends TypeAdapter<JournalEntry> {
       ..writeByte(4)
       ..write(obj.imagePath)
       ..writeByte(5)
-      ..write(obj.audioPath)
-      ..writeByte(6)
-      ..write(obj.stickers);
+      ..write(obj.audioPath);
   }
 
   @override

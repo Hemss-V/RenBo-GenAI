@@ -7,7 +7,7 @@ import 'package:flutter/services.dart';
 // Models
 import 'models/journal_entry.dart';
 import 'models/gratitude.dart';
-import 'models/sticker.dart';
+
 
 // Storages
 import 'services/journal_storage.dart';
@@ -37,7 +37,7 @@ Future<void> main() async {
 try {
   if (!Hive.isAdapterRegistered(0)) Hive.registerAdapter(JournalEntryAdapter());
   if (!Hive.isAdapterRegistered(1)) Hive.registerAdapter(GratitudeAdapter());
-  if (!Hive.isAdapterRegistered(2)) Hive.registerAdapter(StickerAdapter());
+
 } catch (e) {
   print("Hive adapter registration failed: $e");
 }

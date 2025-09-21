@@ -1,6 +1,5 @@
 import 'package:hive/hive.dart';
 import 'package:uuid/uuid.dart';
-import 'sticker.dart';
 
 part 'journal_entry.g.dart';
 
@@ -24,9 +23,6 @@ class JournalEntry extends HiveObject {
   @HiveField(5)
   String? audioPath;
 
-  @HiveField(6)
-  List<Sticker>? stickers;
-
   JournalEntry({
     String? id,
     required this.content,
@@ -34,7 +30,6 @@ class JournalEntry extends HiveObject {
     this.emotion,
     this.imagePath,
     this.audioPath,
-    this.stickers,
   }) : id = id ?? const Uuid().v4();
 
   String get getId => id;
