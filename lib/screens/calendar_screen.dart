@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:table_calendar/table_calendar.dart';
-import '../models/journal_entry.dart';
 import '../services/journal_storage.dart';
 import 'journal_screen.dart';
 import 'journal_entries.dart';
@@ -34,10 +33,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
     _loadEntriesForCalendar();
   }
 
-  /// Fetches entries from storage and groups them by date for the calendar
   void _loadEntriesForCalendar() async {
     final allEntries = await JournalStorage.getEntries();
     final Map<DateTime, List<String>> events = {};
+
     for (var entry in allEntries) {
       final date = DateTime.utc(
         entry.timestamp.year,
@@ -45,10 +44,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
         entry.timestamp.day,
       );
       if (entry.emotion != null) {
-        events.putIfAbsent(date, () => []);
-        events[date]!.add(entry.emotion!);
+        events.putIfAbsent(date, () => []).add(entry.emotion!);
       }
     }
+
     if (mounted) {
       setState(() {
         _events = events;
@@ -83,7 +82,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => JournalEntriesPage(), // ✅ FIXED
+                  builder: (_) => const JournalEntriesPage(),
                 ),
               ).then((_) => _loadEntriesForCalendar());
             },
@@ -100,17 +99,16 @@ class _CalendarScreenState extends State<CalendarScreen> {
         calendarBuilders: CalendarBuilders(
           markerBuilder: (context, date, events) {
             if (events.isNotEmpty) {
-              return Positioned(
-                right: 1,
-                bottom: 1,
-                child: Text(
-                  events
-                      .toSet()
-                      .take(4)
-                      .map((mood) => _moodEmojis[mood] ?? '📝')
-                      .join(),
-                  style: const TextStyle(fontSize: 12),
-                ),
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: events
+                    .toSet()
+                    .take(3) // Limit to 3 emojis to prevent overflow
+                    .map((mood) => Text(
+                          _moodEmojis[mood] ?? '📝',
+                          style: const TextStyle(fontSize: 10.0),
+                        ))
+                    .toList(),
               );
             }
             return null;
@@ -120,7 +118,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
     );
   }
 
-  /// Shows a dialog to let the user pick their mood for the selected day
   void _showMoodSelector(BuildContext context, DateTime selectedDate) {
     showDialog(
       context: context,
@@ -140,7 +137,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => JournalScreen(emotion: entry.key),
+                      builder: (_) => JournalScreen(
+                        selectedDate: selectedDate,
+                        emotion: entry.key,
+                      ),
                     ),
                   ).then((_) {
                     _loadEntriesForCalendar();

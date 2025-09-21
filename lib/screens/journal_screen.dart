@@ -6,14 +6,16 @@ import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:flutter/material.dart';
 
 import '../services/journal_storage.dart';
 import '../models/journal_entry.dart';
 import 'journal_entries.dart';
 
 class JournalScreen extends StatefulWidget {
+  final DateTime selectedDate;
   final String emotion;
-  const JournalScreen({Key? key, required this.emotion}) : super(key: key);
+  const JournalScreen({Key? key, required this.selectedDate, required this.emotion}) : super(key: key);
 
   @override
   State<JournalScreen> createState() => _JournalScreenState();

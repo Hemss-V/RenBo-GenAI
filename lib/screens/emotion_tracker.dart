@@ -88,7 +88,7 @@ class EmotionTrackerScreen extends StatelessWidget {
                     context,
                     MaterialPageRoute(
                       builder: (context) =>
-                          JournalScreen(emotion: label), // pass emotion here
+                          JournalScreen(selectedDate: DateTime.now(), emotion: label), // pass emotion here
                     ),
                   );
                 },
