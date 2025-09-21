@@ -2,24 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:flutter/services.dart';
-
-// Models
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'utils/theme.dart';
+import 'providers/mood_provider.dart';
 import 'models/journal_entry.dart';
 import 'models/gratitude.dart';
-
-
-// Storages
+import 'package:flutter/services.dart';
+import 'screens/home_screen.dart';
+import 'firebase_options.dart';
+import 'screens/auth_page.dart';
 import 'services/journal_storage.dart';
 import 'services/gratitude_storage.dart';
 
-// Providers
-import 'providers/mood_provider.dart';
-
-// Screens
-import 'screens/home_screen.dart';
-
-Future<void> main() async {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // Lock orientation to portrait
@@ -28,20 +24,17 @@ Future<void> main() async {
     DeviceOrientation.portraitDown,
   ]);
 
-  // Load environment variables
   await dotenv.load(fileName: ".env");
 
-  // Initialize Hive
+  // Initialize Firebase
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
+  // Initialize Hive and all its adapters and boxes first
   await Hive.initFlutter();
-
-try {
-  if (!Hive.isAdapterRegistered(0)) Hive.registerAdapter(JournalEntryAdapter());
-  if (!Hive.isAdapterRegistered(1)) Hive.registerAdapter(GratitudeAdapter());
-
-} catch (e) {
-  print("Hive adapter registration failed: $e");
-}
-
+  Hive.registerAdapter(JournalEntryAdapter());
+  Hive.registerAdapter(GratitudeAdapter());
   await JournalStorage.init();
   await GratitudeStorage.init();
 
@@ -49,30 +42,36 @@ try {
   runApp(
     ChangeNotifierProvider(
       create: (context) => MoodProvider(),
-      child: const MyApp(),
+      child: const AuthWrapper(),
     ),
   );
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class AuthWrapper extends StatelessWidget {
+  const AuthWrapper({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      debugShowCheckedModeBanner: false,
       title: 'Renbo',
-      theme: ThemeData(
-        primarySwatch: Colors.teal,
-        scaffoldBackgroundColor: const Color(0xFFFFF5F2),
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFF568F87),
-          foregroundColor: Colors.white,
-          elevation: 0,
-          centerTitle: true,
-        ),
+      theme: AppTheme.lightTheme,
+      debugShowCheckedModeBanner: false,
+      home: StreamBuilder<User?>(
+        stream: FirebaseAuth.instance.authStateChanges(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Scaffold(
+              body: Center(
+                child: CircularProgressIndicator(),
+              ),
+            );
+          }
+          if (snapshot.hasData) {
+            return const HomeScreen();
+          }
+          return const AuthPage();
+        },
       ),
-      home: const HomeScreen(),
     );
   }
 }

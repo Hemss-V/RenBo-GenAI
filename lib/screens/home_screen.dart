@@ -1,12 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:renbo/api/gemini_service.dart';
 import 'package:renbo/utils/theme.dart';
 import 'package:renbo/utils/constants.dart';
 import 'package:renbo/screens/chat_screen.dart';
 import 'package:renbo/screens/meditation_screen.dart';
+import 'package:renbo/screens/sessions_screen.dart';
+import 'package:renbo/screens/emotion_tracker.dart';
 import 'package:renbo/screens/hotlines_screen.dart';
 import 'package:renbo/widgets/mood_card.dart';
 import 'package:renbo/screens/stress_tap_game.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:renbo/screens/settings_page.dart'; // This is the new import
+import 'package:renbo/screens/gratitude_bubbles_screen.dart'; // Import the gratitude screen
+import 'package:renbo/api/gemini_service.dart'; // Import GeminiService
 import 'package:renbo/screens/calendar_screen.dart';
 import 'package:renbo/screens/gratitude_bubbles_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -19,13 +26,24 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  String _userName = "User";
+  String _thoughtOfTheDay = "Loading a new thought...";
   final GeminiService _geminiService = GeminiService();
   String _thoughtOfTheDay = "Loading a fresh thought for you...";
 
   @override
   void initState() {
     super.initState();
-    _fetchOrLoadThought();
+    _fetchThoughtOfTheDay();
+    // Listen to Firebase Auth state changes
+    FirebaseAuth.instance.authStateChanges().listen((user) {
+      if (user != null) {
+        setState(() {
+          // If the user's display name is set, use it. Otherwise, keep the default.
+          _userName = user.displayName ?? "User";
+        });
+      }
+    });
   }
 
   void _fetchOrLoadThought() async {
@@ -59,6 +77,7 @@ class _HomeScreenState extends State<HomeScreen> {
           });
         }
       }
+      print('Error fetching thought of the day: $e');
     }
   }
 
@@ -74,7 +93,15 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
         actions: [
-          IconButton(icon: const Icon(Icons.settings), onPressed: () {}),
+          IconButton(
+            icon: const Icon(Icons.settings),
+            onPressed: () {
+              // This is the updated navigation logic
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const SettingsPage()),
+              );
+            },
+          ),
         ],
       ),
       body: SingleChildScrollView(
@@ -83,9 +110,10 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Good Afternoon, ${AppConstants.initialUsername}!',
-                style: TextStyle(
+              // Use the dynamic user name and the new greeting
+              Text(
+                'Hello, $_userName!',
+                style: const TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
                   color: AppTheme.darkGray,
@@ -169,8 +197,8 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(width: 16),
             _buildButton(
               context,
-              icon: Icons.favorite_border,
-              label: 'Gratitudes',
+              icon: Icons.bubble_chart, // Icon for gratitude page
+              label: 'Gratitude',
               onTap: () => Navigator.push(
                 context,
                 MaterialPageRoute(
